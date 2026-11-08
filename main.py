@@ -1,12 +1,22 @@
-R, C = map(int, input().split())
-grid = [list(map(int, input().split())) for _ in range(R)]
+n = int(input())
+entries = []
 
-# TODO: result = the transposed grid (C rows of R numbers), negatives replaced by 0
-#   hint: outer loop over columns, inner loop over rows, if/else in front
-result = [[grid[r][c] if grid[r][c] > 0 else 0 for r in range(R)] for c in range(C)]
-# TODO: positive = True only when every ORIGINAL cell is greater than 0
-positive = all(x > 0 for row in grid for x in row)
+for _ in range(n):
+    name, ms = input().split()
+    entries.append((name, int(ms)))
 
-for row in result:
-    print(*row)
-print("all_positive:", "yes" if positive else "no")
+# 1. Sort entries: primary key is time (ms) ascending, secondary key is name alphabetical
+entries.sort(key=lambda x: (x[1], x[0]))
+
+# 2. Print the top entries (up to 3) for the podium
+for i, (name, ms) in enumerate(entries[:3], start=1):
+    print(f"{i}. {name} {ms}")
+
+# 3. Print the slowest entry (the last one in the sorted list)
+slowest_name, slowest_ms = entries[-1]
+print(f"slowest: {slowest_name} {slowest_ms}")
+
+# 4. Print the gap between the slowest and fastest times
+fastest_ms = entries[0][1]
+gap = slowest_ms - fastest_ms
+print(f"gap: {gap}")
