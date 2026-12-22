@@ -1,22 +1,52 @@
 n = int(input())
-entries = []
+grades = {}
 
 for _ in range(n):
-    name, ms = input().split()
-    entries.append((name, int(ms)))
+    parts = input().split()
+    cmd = parts[0]
+    if cmd == "put":
+        student, course, score = parts[1], parts[2], int(parts[3])
+        if student not in grades:
+            grades[student] = {}
+        grades[student][course] = score
 
-# 1. Sort entries: primary key is time (ms) ascending, secondary key is name alphabetical
-entries.sort(key=lambda x: (x[1], x[0]))
-
-# 2. Print the top entries (up to 3) for the podium
-for i, (name, ms) in enumerate(entries[:3], start=1):
-    print(f"{i}. {name} {ms}")
-
-# 3. Print the slowest entry (the last one in the sorted list)
-slowest_name, slowest_ms = entries[-1]
-print(f"slowest: {slowest_name} {slowest_ms}")
-
-# 4. Print the gap between the slowest and fastest times
-fastest_ms = entries[0][1]
-gap = slowest_ms - fastest_ms
-print(f"gap: {gap}")
+        # TODO: store parts[3] (as an int) for student parts[1], course parts[2]
+        
+    elif cmd == "get":
+        student, course = parts[1], parts[2]
+        if student in grades and course in grades[student]:
+            print(grades[student][course])
+        # TODO: print the score, or n/a
+        else: 
+            print("n/a")
+    elif cmd == "drop":
+        student, course = parts[1], parts[2]
+        if student in grades and course in grades[student]:
+            del grades [student][course]
+            if not grades [student]:
+                del grades[student]
+        # TODO: remove the entry; forget a student with no courses left
+        
+    elif cmd == "report":
+        # TODO: print course=score pairs sorted by course, or no such student
+        student = parts[1]
+        if student not in grades:
+            print("no such student")
+        else: 
+            items = [f"{c}={grades[student][c]}" for c in sorted(grades[student])]
+            print(" ".join(items))
+    elif cmd == "best":
+        # TODO: print the top student and score for the course, or none
+        course = parts[1]
+        best_student = None
+        best_score = -1
+        for student, courses in grades.items():
+            if course in courses:
+                score = courses[course]
+                if score > best_score or (score == best_score and student < best_student):
+                    best_student = student
+                    best_score = score
+        if best_student is None:
+            print("none")
+        else:
+            print(f"{best_student} {best_score}")  
